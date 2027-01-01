@@ -1,4 +1,4 @@
-/* SHOPVERSE shared UI: nav counts, toasts, money, cards, search suggestions, reveal animations. */
+/* SHOPVERSE shared UI: nav counts, toasts, money, cards, search suggestions, email previews, reveal. */
 var SV = window.SV || {};
 SV.money = function (n) { return SV.CURRENCY + " " + Number(n).toLocaleString("en-PK"); };
 SV.qs = function (k) { return new URLSearchParams(location.search).get(k); };
@@ -19,7 +19,7 @@ SV.cardHTML = function (p) {
   var wish = SV.store.wishlist().indexOf(p.id) > -1;
   return '<article class="card reveal">' +
     '<a href="product.html?id=' + p.id + '">' +
-      (p.oldPrice > p.price ? '<div class="card-img-wrap" style="position:relative"><img class="card-img" src="' + SV.img(p.seeds[0]) + '" alt="' + SV.esc(p.name) + '" loading="lazy" width="600" height="600"><span class="tag" style="position:absolute;top:.7rem;left:.7rem">Sale</span></div>' : '<img class="card-img" src="' + SV.img(p.seeds[0]) + '" alt="' + SV.esc(p.name) + '" loading="lazy" width="600" height="600">') +
+      (p.oldPrice > p.price ? '<div style="position:relative"><img class="card-img" src="' + SV.img(p.seeds[0]) + '" alt="' + SV.esc(p.name) + '" loading="lazy" width="600" height="600"><span class="tag" style="position:absolute;top:.7rem;left:.7rem">Sale</span></div>' : '<img class="card-img" src="' + SV.img(p.seeds[0]) + '" alt="' + SV.esc(p.name) + '" loading="lazy" width="600" height="600">') +
     '</a>' +
     '<div class="card-body">' +
       '<span class="card-cat">' + SV.esc(p.cat) + '</span>' +
@@ -83,11 +83,11 @@ SV.footer = function () {
   var y = new Date().getFullYear();
   document.getElementById("site-footer").innerHTML =
     '<div class="footer-grid">' +
-    '<div><h3>SHOPVERSE</h3><p>Premium shopping, demo edition. Products shown are sample data.</p></div>' +
+    '<div><h3>SHOPVERSE</h3><p>Premium shopping, demo edition. All products are sample / demo data.</p></div>' +
     '<div><h3>Shop</h3><a href="shop.html">All products</a><a href="shop.html?cat=Electronics">Electronics</a><a href="shop.html?cat=Fashion">Fashion</a><a href="shop.html?cat=Home">Home</a></div>' +
     '<div><h3>Company</h3><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a></div>' +
     '<div><h3>Support</h3><p>Email: ' + SV.ADMIN_EMAIL + '</p><p>WhatsApp: +92 348 8392260</p></div>' +
-    '</div><p style="text-align:center;color:var(--muted);margin-top:2rem">&copy; ' + y + ' SHOPVERSE. Demo project.</p>';
+    '</div><p style="text-align:center;color:var(--muted);margin-top:2rem">&copy; ' + y + ' SHOPVERSE. Demo project — sample products / demo data.</p>';
 };
 SV.reveal = function () {
   var io = new IntersectionObserver(function (es) {
@@ -101,13 +101,47 @@ SV.searchBox = function (inputSel, listSel) {
   input.addEventListener("input", function () {
     var q = input.value.trim().toLowerCase();
     if (q.length < 2) { list.style.display = "none"; return; }
-    var hits = SV.store.products().filter(function (p) { return p.name.toLowerCase().indexOf(q) > -1 || p.cat.toLowerCase().indexOf(q) > -1; }).slice(0, 6);
+    var hits = SV.store.visible().filter(function (p) { return p.name.toLowerCase().indexOf(q) > -1 || p.cat.toLowerCase().indexOf(q) > -1; }).slice(0, 6);
     list.innerHTML = hits.length
       ? hits.map(function (p) { return '<a href="product.html?id=' + p.id + '"><span>' + SV.esc(p.name) + '</span><span>' + SV.money(p.price) + '</span></a>'; }).join("")
       : '<li style="padding:.5rem .6rem;color:var(--muted)">No matches found.</li>';
     list.style.display = "block";
   });
   document.addEventListener("click", function (e) { if (!list.contains(e.target) && e.target !== input) list.style.display = "none"; });
+};
+/* Full demo email preview for an order — used on the order page and in the admin panel. */
+SV.orderEmailHTML = function (o, kind) {
+  var isAdmin = kind === "admin";
+  var meta = (o.emails || []).filter(function (e) { return e.kind === kind; })[0] || {};
+  var rows = o.items.map(function (i) {
+    return '<tr><td>' + SV.esc(i.name) + '</td><td>' + SV.money(i.price) + '</td><td>' + i.qty + '</td><td>' + SV.money(i.price * i.qty) + '</td></tr>';
+  }).join("");
+  var c = o.customer;
+  var body;
+  if (isAdmin) {
+    body = '<p><strong>New order received — action needed: confirm the order.</strong></p>' +
+      '<p><strong>Order ID:</strong> ' + o.id + '<br><strong>Date:</strong> ' + new Date(o.date).toLocaleString() + '</p>' +
+      '<p><strong>Customer:</strong> ' + SV.esc(c.name) + '<br><strong>Email:</strong> ' + SV.esc(c.email) + '<br><strong>Phone:</strong> ' + SV.esc(c.phone) + '<br>' +
+      '<strong>City:</strong> ' + SV.esc(c.city) + '<br><strong>Address:</strong> ' + SV.esc(c.address) + '<br>' +
+      '<strong>Order notes:</strong> ' + (c.notes ? SV.esc(c.notes) : "None") + '</p>' +
+      '<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p><strong>Subtotal:</strong> ' + SV.money(o.subtotal) + '<br><strong>Shipping:</strong> ' + (o.shipping ? SV.money(o.shipping) : "Free") + '<br>' +
+      '<strong>Discount:</strong> ' + (o.discount ? "−" + SV.money(o.discount) : "None") + '<br><strong>Grand total:</strong> ' + SV.money(o.total) + '</p>' +
+      '<p><strong>Payment method:</strong> ' + o.payment + '<br><strong>Payment status:</strong> ' + o.paymentStatus + '<br><strong>Order status:</strong> ' + o.status + '</p>';
+  } else {
+    body = '<p>Hi ' + SV.esc(c.name.split(" ")[0]) + ',</p>' +
+      '<p>Thank you for shopping at SHOPVERSE! Your order <strong>' + o.id + '</strong> has been received.</p>' +
+      '<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p><strong>Subtotal:</strong> ' + SV.money(o.subtotal) + ' · <strong>Shipping:</strong> ' + (o.shipping ? SV.money(o.shipping) : "Free") +
+      (o.discount ? ' · <strong>Discount:</strong> −' + SV.money(o.discount) : '') + '<br><strong>Grand total:</strong> ' + SV.money(o.total) + '</p>' +
+      '<p><strong>Payment:</strong> ' + o.payment + ' (' + o.paymentStatus + ') — please keep the exact amount ready at delivery.</p>' +
+      '<p>Delivering to: ' + SV.esc(c.address) + ', ' + SV.esc(c.city) + '. We will update you at every step.</p>' +
+      '<p>— TEAM SHOPVERSE</p>';
+  }
+  return '<div class="email-preview"><h3>' + (isAdmin ? "Admin notification" : "Customer confirmation") + ' (preview)</h3>' +
+    '<p><strong>To:</strong> ' + (meta.to || (isAdmin ? SV.ADMIN_EMAIL : SV.esc(c.email))) + '<br>' +
+    '<strong>Subject:</strong> ' + SV.esc(meta.subject || (isAdmin ? "New SHOPVERSE order #" + o.id : "Your SHOPVERSE order confirmation")) + '<br>' +
+    '<strong>Date:</strong> ' + new Date(meta.date || o.date).toLocaleString() + '</p>' + body + '</div>';
 };
 SV.pageInit = function (active) {
   document.addEventListener("DOMContentLoaded", function () {

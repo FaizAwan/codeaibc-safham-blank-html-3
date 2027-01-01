@@ -2,22 +2,26 @@
 var SV = window.SV || {};
 SV.store = (function () {
   "use strict";
-  var KEYS = { products: "sv_products", cart: "sv_cart", wish: "sv_wish", orders: "sv_orders", users: "sv_users", session: "sv_session", viewed: "sv_viewed", msgs: "sv_msgs" };
+  /* v2 product key: re-seeds the 50-product catalogue for returning visitors
+     without touching orders, cart, wishlist or accounts. */
+  var KEYS = { products: "sv_products_v2", cart: "sv_cart", wish: "sv_wish", orders: "sv_orders", users: "sv_users", session: "sv_session", viewed: "sv_viewed", msgs: "sv_msgs" };
   function get(k, fb) { try { return JSON.parse(localStorage.getItem(k)) || fb; } catch (e) { return fb; } }
   function set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 
   function products() {
     var p = get(KEYS.products, null);
-    if (!p) { p = SV.SEED_PRODUCTS; set(KEYS.products, p); }
+    if (!p || p.length < SV.SEED_PRODUCTS.length) { p = SV.SEED_PRODUCTS.slice(); set(KEYS.products, p); }
     return p;
   }
   function saveProducts(list) { set(KEYS.products, list); }
   function product(id) { return products().filter(function (p) { return p.id === id; })[0] || null; }
+  /* Products shown to shoppers: hidden admin products are excluded everywhere. */
+  function visible() { return products().filter(function (p) { return !p.hidden; }); }
 
   function cart() { return get(KEYS.cart, []); }
   function cartCount() { return cart().reduce(function (n, i) { return n + i.qty; }, 0); }
   function addToCart(id, qty) {
-    var p = product(id); if (!p || p.stock < 1) return false;
+    var p = product(id); if (!p || p.hidden || p.stock < 1) return false;
     var c = cart(), line = c.filter(function (i) { return i.id === id; })[0];
     var add = qty || 1;
     if (line) line.qty = Math.min(line.qty + add, p.stock); else c.push({ id: id, qty: Math.min(add, p.stock) });
@@ -105,10 +109,16 @@ SV.store = (function () {
       discount: details.discount || 0,
       total: t.subtotal + t.shipping - (details.discount || 0),
       payment: "Cash on Delivery", paymentStatus: "Unpaid",
-      status: "Pending"
+      status: "Pending",
+      /* Demo email log, saved with the order. Full previews are rendered by SV.orderEmailHTML. */
+      emails: [
+        { kind: "admin", to: SV.ADMIN_EMAIL, subject: "New SHOPVERSE order #" + nextOrderId(), date: new Date().toISOString(), status: "Demo / Preview" },
+        { kind: "customer", to: details.email, subject: "Your SHOPVERSE order confirmation", date: new Date().toISOString(), status: "Demo / Preview" }
+      ]
     };
+    order.emails[0].subject = "New SHOPVERSE order #" + order.id;
     var os = orders(); os.push(order); set(KEYS.orders, os);
-    // reduce stock
+    /* reduce stock */
     var ps = products();
     cart().forEach(function (i) {
       ps.forEach(function (p) { if (p.id === i.id) p.stock = Math.max(0, p.stock - i.qty); });
@@ -133,18 +143,24 @@ SV.store = (function () {
     saveProducts(products().filter(function (p) { return p.id !== id; }));
     removeFromCart(id);
   }
+  function setHidden(id, hidden) {
+    var ps = products();
+    ps.forEach(function (p) { if (p.id === id) p.hidden = !!hidden; });
+    saveProducts(ps);
+    if (hidden) removeFromCart(id);
+  }
   function messages() { return get(KEYS.msgs, []); }
   function saveMessage(m) { var ms = messages(); ms.push(m); set(KEYS.msgs, ms); }
 
   return {
-    products: products, product: product, saveProducts: saveProducts,
+    products: products, visible: visible, product: product, saveProducts: saveProducts,
     cart: cart, cartCount: cartCount, addToCart: addToCart, setQty: setQty,
     removeFromCart: removeFromCart, clearCart: clearCart, totals: totals, applyCoupon: applyCoupon,
     wishlist: wishlist, toggleWish: toggleWish, viewed: viewed, pushViewed: pushViewed,
     register: register, login: login, session: session, setSession: setSession,
     logout: logout, currentUser: currentUser, updateProfile: updateProfile,
     orders: orders, placeOrder: placeOrder, getOrder: getOrder, updateOrder: updateOrder,
-    saveProduct: saveProduct, deleteProduct: deleteProduct,
+    saveProduct: saveProduct, deleteProduct: deleteProduct, setHidden: setHidden,
     messages: messages, saveMessage: saveMessage
   };
 })();

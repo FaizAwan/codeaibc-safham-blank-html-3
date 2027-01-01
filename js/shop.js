@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
   }
   function filtered() {
-    var f = current(), list = SV.store.products().filter(function (p) {
+    var f = current(), list = SV.store.visible().filter(function (p) {
       if (f.q && (p.name.toLowerCase().indexOf(f.q) < 0 && p.cat.toLowerCase().indexOf(f.q) < 0)) return false;
       if (f.cat !== "all" && p.cat !== f.cat) return false;
       if (f.price === "u2000" && p.price >= 2000) return false;
@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   function render() {
     var list = filtered();
-    document.getElementById("result-count").textContent = list.length + " product" + (list.length === 1 ? "" : "s") + " found";
+    document.getElementById("result-count").textContent = list.length + " product" + (list.length === 1 ? "" : "s") + " found — sample products / demo data";
     var grid = document.getElementById("shop-grid");
     grid.innerHTML = list.length ? list.map(SV.cardHTML).join("") :
       '<p class="empty" style="grid-column:1/-1"><strong>No products match.</strong><br>Try clearing the search or filters.</p>';

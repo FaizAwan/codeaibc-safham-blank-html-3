@@ -7,7 +7,7 @@ SV.addReview = function (id, r) { var rs = SV.getReviews(id); rs.push(r); localS
 
 document.addEventListener("DOMContentLoaded", function () {
   var p = SV.store.product(SV.qs("id"));
-  if (!p) {
+  if (!p || p.hidden) {
     document.getElementById("pdp").innerHTML = '<p class="empty"><strong>Product not found.</strong><br><a class="btn" href="shop.html">Back to shop</a></p>';
     return;
   }
@@ -68,8 +68,8 @@ document.addEventListener("DOMContentLoaded", function () {
     renderReviews(); SV.toast("Thanks for your review!");
   });
 
-  var related = SV.store.products().filter(function (x) { return x.cat === p.cat && x.id !== p.id; });
-  if (!related.length) related = SV.store.products().filter(function (x) { return x.id !== p.id; });
+  var related = SV.store.visible().filter(function (x) { return x.cat === p.cat && x.id !== p.id; });
+  if (!related.length) related = SV.store.visible().filter(function (x) { return x.id !== p.id; });
   var grid = document.getElementById("related-grid");
   grid.innerHTML = related.slice(0, 4).map(SV.cardHTML).join("");
   SV.bindCards(grid); SV.reveal();

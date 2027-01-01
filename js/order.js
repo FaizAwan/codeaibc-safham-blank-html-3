@@ -1,4 +1,4 @@
-/* SHOPVERSE order confirmation page with demo email previews. */
+/* SHOPVERSE order confirmation page with full demo email previews. */
 SV.pageInit("cart.html");
 document.addEventListener("DOMContentLoaded", function () {
   var o = SV.store.getOrder(SV.qs("id"));
@@ -31,14 +31,9 @@ document.addEventListener("DOMContentLoaded", function () {
     '<h2>Delivery to</h2>' +
     '<p>' + SV.esc(o.customer.name) + '<br>' + SV.esc(o.customer.address) + ', ' + SV.esc(o.customer.city) + '<br>' + SV.esc(o.customer.phone) + ' · ' + SV.esc(o.customer.email) + '</p>' +
     (o.customer.notes ? '<p style="color:var(--muted)">Notes: ' + SV.esc(o.customer.notes) + '</p>' : '') +
-    '<p class="demo-note">Demo only — no real emails are sent. These are previews of the notifications a live store would send.</p>' +
-    '<div class="email-preview"><h3>Customer confirmation (preview)</h3>' +
-      '<p>Hi ' + SV.esc(o.customer.name.split(" ")[0]) + ',</p>' +
-      '<p>Thanks for your order ' + o.id + '. Your total is ' + SV.money(o.total) + ', payable by cash on delivery. We will confirm your order shortly.</p>' +
-      '<p>— TEAM SHOPVERSE</p></div>' +
-    '<div class="email-preview" style="margin-top:1rem"><h3>Admin notification (preview)</h3>' +
-      '<p>To: ' + SV.ADMIN_EMAIL + '</p>' +
-      '<p>New order ' + o.id + ' from ' + SV.esc(o.customer.name) + ' (' + SV.esc(o.customer.city) + '), total ' + SV.money(o.total) + ', ' + o.items.length + ' item(s), payment: cash on delivery.</p></div>' +
+    '<p class="demo-note">Demo preview — real email sending needs backend / email service setup later; no email was actually sent.</p>' +
+    SV.orderEmailHTML(o, "customer") +
+    '<div style="margin-top:1rem">' + SV.orderEmailHTML(o, "admin") + '</div>' +
     '<div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem">' +
       '<a class="btn" href="shop.html">Continue shopping</a>' +
       '<a class="btn ghost" href="account.html">View order history</a>' +
