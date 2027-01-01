@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop — SHOPVERSE</title>
+<meta name="description" content="Browse the full SHOPVERSE catalogue: search, filter by category and price, and sort products.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+<main id="main" class="section">
+  <div class="wrap">
+    <p class="breadcrumb"><a href="index.html">Home</a> / Shop</p>
+    <h1 style="margin:0 0 1.4rem">Shop</h1>
+    <div class="shop-layout">
+      <aside class="filters" aria-label="Product filters">
+        <h3>Categories</h3>
+        <fieldset id="cat-filters"></fieldset>
+        <h3>Price</h3>
+        <fieldset>
+          <label><input type="radio" name="price" value="all" checked> Any price</label>
+          <label><input type="radio" name="price" value="u2000"> Under Rs. 2,000</label>
+          <label><input type="radio" name="price" value="2000-5000"> Rs. 2,000 – 5,000</label>
+          <label><input type="radio" name="price" value="o5000"> Above Rs. 5,000</label>
+        </fieldset>
+        <h3>Availability</h3>
+        <fieldset>
+          <label><input type="checkbox" id="in-stock"> In stock only</label>
+        </fieldset>
+      </aside>
+      <div>
+        <div class="toolbar">
+          <div class="search-box">
+            <input type="search" id="search" placeholder="Search products…" aria-label="Search products" autocomplete="off">
+            <ul class="suggest" id="suggest" role="listbox"></ul>
+          </div>
+          <label>Sort
+            <select id="sort">
+              <option value="pop">Featured</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+              <option value="rating">Top rated</option>
+            </select>
+          </label>
+        </div>
+        <p id="result-count" style="color:var(--muted)"></p>
+        <div class="grid" id="shop-grid"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

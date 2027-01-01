@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHOPVERSE — Premium Online Shopping</title>
+<meta name="description" content="SHOPVERSE is a premium online store demo: electronics, fashion, home, beauty and sports with cash on delivery across Pakistan.">
+<meta property="og:title" content="SHOPVERSE — Premium Online Shopping">
+<meta property="og:description" content="Shop electronics, fashion, home and more. Cash on delivery. Demo store.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="site-header" id="site-header"></header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Premium products, delivered to your door.</h1>
+      <p>Electronics, fashion, home and more — with cash on delivery anywhere in Pakistan.</p>
+      <div class="hero-actions">
+        <a class="btn" href="shop.html">Shop now</a>
+        <a class="btn ghost" href="#offers">Today&rsquo;s offers</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="featured">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2>Featured products</h2><p>Hand-picked highlights from the catalogue.</p></div>
+        <a class="btn ghost small" href="shop.html">View all</a>
+      </div>
+      <div class="grid" id="featured-grid"></div>
+    </div>
+  </section>
+
+  <section class="section alt" id="categories">
+    <div class="wrap">
+      <div class="section-head"><div><h2>Shop by category</h2><p>Five departments, one checkout.</p></div></div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <section class="section" id="offers">
+    <div class="wrap">
+      <div class="offer reveal">
+        <div>
+          <h2>Save more today</h2>
+          <p>Use coupon <code>SV10</code> for 10% off, or <code>SAVE500</code> for Rs. 500 off orders above Rs. 3,000.</p>
+        </div>
+        <a class="btn dark" href="shop.html">Browse deals</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="bestsellers">
+    <div class="wrap">
+      <div class="section-head"><div><h2>Best sellers</h2><p>What shoppers are adding to cart.</p></div></div>
+      <div class="grid" id="best-grid"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><h2>Recently viewed</h2><p>Picks up where you left off.</p></div></div>
+      <div class="grid" id="viewed-grid"></div>
+    </div>
+  </section>
+</main>
+<footer class="footer" id="site-footer"></footer>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

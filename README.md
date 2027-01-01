@@ -1,2 +1,5 @@
-# codeaibc-safham-blank-html-3
-Blank HTML project by afham
+# Blank HTML project
+
+Built by **afham** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/safham/blank-html-3/
