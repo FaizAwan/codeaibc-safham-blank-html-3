@@ -2,9 +2,10 @@
 var SV = window.SV || {};
 SV.store = (function () {
   "use strict";
-  /* v2 product key: re-seeds the 50-product catalogue for returning visitors
-     without touching orders, cart, wishlist or accounts. */
-  var KEYS = { products: "sv_products_v2", cart: "sv_cart", wish: "sv_wish", orders: "sv_orders", users: "sv_users", session: "sv_session", viewed: "sv_viewed", msgs: "sv_msgs" };
+  /* v3 product key: re-seeds the 50-product catalogue with built-in SVG
+     illustrations for returning visitors, without touching orders, cart,
+     wishlist or accounts. */
+  var KEYS = { products: "sv_products_v3", cart: "sv_cart", wish: "sv_wish", orders: "sv_orders", users: "sv_users", session: "sv_session", viewed: "sv_viewed", msgs: "sv_msgs" };
   function get(k, fb) { try { return JSON.parse(localStorage.getItem(k)) || fb; } catch (e) { return fb; } }
   function set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
 

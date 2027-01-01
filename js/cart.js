@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
     box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr></thead><tbody>' +
       items.map(function (i) {
         var p = SV.store.product(i.id);
-        return '<tr><td><a href="product.html?id=' + p.id + '" style="display:flex;gap:.8rem;align-items:center;text-decoration:none"><img src="' + SV.img(p.seeds[0]) + '" alt="" width="52" height="52" style="border-radius:8px">' + SV.esc(p.name) + '</a></td>' +
+        return '<tr><td><a href="product.html?id=' + p.id + '" style="display:flex;gap:.8rem;align-items:center;text-decoration:none"><img src="' + SV.pimg(p, 0) + '" alt="" width="52" height="52" style="border-radius:8px">' + SV.esc(p.name) + '</a></td>' +
           '<td>' + SV.money(p.price) + '</td>' +
           '<td><div class="qty"><button type="button" data-dec="' + p.id + '" aria-label="Decrease">−</button><span>' + i.qty + '</span><button type="button" data-inc="' + p.id + '" aria-label="Increase">+</button></div></td>' +
           '<td>' + SV.money(p.price * i.qty) + '</td>' +

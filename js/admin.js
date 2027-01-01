@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
     search.addEventListener("input", function () { productQuery = search.value; renderProductsIntoBody(); });
     var formBox = document.getElementById("product-form");
     function productForm(p) {
-      p = p || { id: "p" + Date.now(), name: "", cat: SV.CATS[0], price: 0, oldPrice: 0, stock: 0, rating: 4, featured: false, bestseller: false, hidden: false, desc: "", seeds: ["svnew" + Date.now(), "svnew2" + Date.now(), "svnew3" + Date.now()] };
+      p = p || { id: "p" + Date.now(), name: "", cat: SV.CATS[0], icon: "🛍️", price: 0, oldPrice: 0, stock: 0, rating: 4, featured: false, bestseller: false, hidden: false, desc: "", seeds: ["", "", ""] };
       formBox.innerHTML = '<form class="form form-wide" id="pf" style="margin-bottom:1.4rem">' +
         '<h2>' + (SV.store.product(p.id) ? "Edit" : "Add") + ' product</h2>' +
         '<label>Name<input id="pf-name" value="' + SV.esc(p.name) + '" required></label>' +
@@ -75,7 +75,8 @@ document.addEventListener("DOMContentLoaded", function () {
         '<label>Price (Rs.)<input id="pf-price" type="number" min="0" value="' + p.price + '" required></label>' +
         '<label>Old price (Rs., 0 = no sale)<input id="pf-old" type="number" min="0" value="' + (p.oldPrice || 0) + '"></label>' +
         '<label>Stock<input id="pf-stock" type="number" min="0" value="' + p.stock + '" required></label>' +
-        '<label>Main image URL<input id="pf-img" value="' + SV.esc(p.seeds[0]) + '" placeholder="https://… or a picsum seed"></label>' +
+        '<label>Image URL (leave empty to use the built-in illustration)<input id="pf-img" value="' + SV.esc(p.seeds[0] || "") + '" placeholder="https://…"></label>' +
+        '<label>Illustration emoji (used when no image URL)<input id="pf-icon" value="' + SV.esc(p.icon || "🛍️") + '" maxlength="4"></label>' +
         '<label>Description<textarea id="pf-desc" rows="2">' + SV.esc(p.desc) + '</textarea></label>' +
         '<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="pf-feat"' + (p.featured ? " checked" : "") + '> Featured</label>' +
         '<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="pf-best"' + (p.bestseller ? " checked" : "") + '> Best seller</label>' +
@@ -89,16 +90,17 @@ document.addEventListener("DOMContentLoaded", function () {
         var name = document.getElementById("pf-name").value.trim();
         var price = Number(document.getElementById("pf-price").value);
         if (name.length < 3 || price <= 0) { document.getElementById("pf-err").textContent = "Enter a name and a price above zero."; return; }
-        var img = document.getElementById("pf-img").value.trim() || p.seeds[0];
+        var img = document.getElementById("pf-img").value.trim();
         SV.store.saveProduct({
           id: p.id, name: name, cat: document.getElementById("pf-cat").value,
+          icon: document.getElementById("pf-icon").value.trim() || "🛍️",
           price: price, oldPrice: Number(document.getElementById("pf-old").value) || 0,
           stock: Number(document.getElementById("pf-stock").value),
           rating: p.rating || 4, featured: document.getElementById("pf-feat").checked,
           bestseller: document.getElementById("pf-best").checked,
           hidden: document.getElementById("pf-hide").checked,
           desc: document.getElementById("pf-desc").value.trim() || "Sample product description.",
-          seeds: [img, p.seeds[1] || img, p.seeds[2] || img]
+          seeds: [img, img, img]
         });
         SV.toast("Product saved"); render();
       });
@@ -111,7 +113,7 @@ document.addEventListener("DOMContentLoaded", function () {
       b.addEventListener("click", function () {
         var p = SV.store.product(b.dataset.toggle);
         SV.store.setHidden(p.id, !p.hidden);
-        SV.toast(p.hidden === false && !SV.store.product(p.id).hidden ? "Product is now listed" : "Product is now hidden");
+        SV.toast(SV.store.product(p.id).hidden ? "Product is now hidden" : "Product is now listed");
         render();
       });
     });
@@ -167,7 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function renderEmails(orders) {
     if (!orders.length) return '<h2>Email notifications</h2><p style="color:var(--muted)">No orders yet — every placed order generates two demo email entries here (admin + customer).</p>';
     var rows = orders.slice().reverse().map(function (o) {
-      return (o.emails || []).map(function (e, idx) {
+      return (o.emails || []).map(function (e) {
         return '<tr><td>' + new Date(e.date).toLocaleString() + '</td><td>' + SV.esc(e.to) + '</td><td>' + SV.esc(e.subject) + '</td>' +
           '<td>' + o.id + '</td><td>' + SV.money(o.total) + '</td><td><span class="tag">' + e.status + '</span></td>' +
           '<td><button class="btn small ghost" data-email="' + o.id + '" data-kind="' + e.kind + '" type="button">View</button></td></tr>';

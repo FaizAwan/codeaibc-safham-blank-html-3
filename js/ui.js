@@ -1,4 +1,4 @@
-/* SHOPVERSE shared UI: nav counts, toasts, money, cards, search suggestions, email previews, reveal. */
+/* SHOPVERSE shared UI: nav counts, toasts, money, cards, illustrations, search suggestions, email previews, reveal. */
 var SV = window.SV || {};
 SV.money = function (n) { return SV.CURRENCY + " " + Number(n).toLocaleString("en-PK"); };
 SV.qs = function (k) { return new URLSearchParams(location.search).get(k); };
@@ -14,12 +14,45 @@ SV.stars = function (r) {
   for (var i = 1; i <= 5; i++) s += i <= full ? "★" : "☆";
   return s;
 };
+/* Built-in product illustration: an inline SVG data URI — white / electric-blue
+   gradient panel with the product's emoji icon, name and category. No network
+   requests, so it always loads offline. Admin-pasted image URLs win; an empty
+   URL falls back to this illustration. */
+SV.illustration = function (p, view) {
+  var v = view || 0;
+  /* three slight gradient variants so the product gallery has distinct views */
+  var stops = [
+    ["#ffffff", "#dce8ff"],
+    ["#eef4ff", "#c7dbff"],
+    ["#ffffff", "#e4e9ff"]
+  ][v % 3];
+  var name = SV.esc(p.name.length > 26 ? p.name.slice(0, 24) + "…" : p.name);
+  var svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="' + SV.esc(p.name) + '">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="' + stops[0] + '"/><stop offset="1" stop-color="' + stops[1] + '"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="600" height="600" fill="url(#g)"/>' +
+    '<circle cx="470" cy="130" r="150" fill="#0047ff" opacity="0.08"/>' +
+    '<circle cx="120" cy="500" r="110" fill="#0047ff" opacity="0.06"/>' +
+    '<text x="300" y="330" font-size="190" text-anchor="middle" dominant-baseline="middle">' + (p.icon || "🛍️") + '</text>' +
+    '<text x="300" y="470" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#0a0a0a" text-anchor="middle">' + name + '</text>' +
+    '<text x="300" y="512" font-family="Arial, sans-serif" font-size="22" fill="#0047ff" text-anchor="middle">' + SV.esc(p.cat) + '</text>' +
+    '</svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+};
+/* Resolve a product's image: custom URL from admin, else the built-in illustration. */
+SV.pimg = function (p, view) {
+  if (p && p.seeds && p.seeds[0] && /^https?:\/\//i.test(p.seeds[0])) return p.seeds[0];
+  return SV.illustration(p, view);
+};
 SV.cardHTML = function (p) {
   var out = p.stock < 1 ? '<span class="stock-out">Out of stock</span>' : '<span class="stock-in">In stock (' + p.stock + ')</span>';
   var wish = SV.store.wishlist().indexOf(p.id) > -1;
+  var img = '<img class="card-img" src="' + SV.pimg(p, 0) + '" alt="' + SV.esc(p.name) + '" loading="lazy" width="600" height="600">';
   return '<article class="card reveal">' +
     '<a href="product.html?id=' + p.id + '">' +
-      (p.oldPrice > p.price ? '<div style="position:relative"><img class="card-img" src="' + SV.img(p.seeds[0]) + '" alt="' + SV.esc(p.name) + '" loading="lazy" width="600" height="600"><span class="tag" style="position:absolute;top:.7rem;left:.7rem">Sale</span></div>' : '<img class="card-img" src="' + SV.img(p.seeds[0]) + '" alt="' + SV.esc(p.name) + '" loading="lazy" width="600" height="600">') +
+      (p.oldPrice > p.price ? '<div style="position:relative">' + img + '<span class="tag" style="position:absolute;top:.7rem;left:.7rem">Sale</span></div>' : img) +
     '</a>' +
     '<div class="card-body">' +
       '<span class="card-cat">' + SV.esc(p.cat) + '</span>' +

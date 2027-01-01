@@ -16,10 +16,12 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("crumb").textContent = p.name;
 
   var inStock = p.stock > 0;
+  /* Gallery: three views of the built-in illustration (or the admin image URL). */
+  var views = [0, 1, 2].map(function (v) { return SV.pimg(p, v); });
   document.getElementById("pdp").innerHTML =
-    '<div class="gallery"><img id="main-img" src="' + SV.img(p.seeds[0]) + '" alt="' + SV.esc(p.name) + '" width="600" height="600">' +
-    '<div class="thumbs">' + p.seeds.map(function (s, i) {
-      return '<img src="' + SV.img(s) + '" alt="' + SV.esc(p.name) + ' view ' + (i + 1) + '" data-src="' + SV.img(s) + '" class="' + (i === 0 ? "on" : "") + '" tabindex="0">';
+    '<div class="gallery"><img id="main-img" src="' + views[0] + '" alt="' + SV.esc(p.name) + '" width="600" height="600">' +
+    '<div class="thumbs">' + views.map(function (src, i) {
+      return '<img src="' + src + '" alt="' + SV.esc(p.name) + ' view ' + (i + 1) + '" data-src="' + src + '" class="' + (i === 0 ? "on" : "") + '" tabindex="0">';
     }).join("") + '</div></div>' +
     '<div><h1>' + SV.esc(p.name) + '</h1>' +
     '<p class="rating">' + SV.stars(p.rating) + ' ' + p.rating + ' · <a href="#reviews-sec">' + SV.getReviews(p.id).length + ' reviews</a></p>' +
