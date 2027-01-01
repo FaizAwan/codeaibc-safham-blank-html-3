@@ -120,7 +120,7 @@ SV.footer = function () {
     '<div><h3>Shop</h3><a href="shop.html">All products</a><a href="shop.html?cat=Electronics">Electronics</a><a href="shop.html?cat=Fashion">Fashion</a><a href="shop.html?cat=Home">Home</a></div>' +
     '<div><h3>Company</h3><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a></div>' +
     '<div><h3>Support</h3><p>Email: ' + SV.ADMIN_EMAIL + '</p><p>WhatsApp: +92 348 8392260</p></div>' +
-    '</div><p style="text-align:center;color:var(--muted);margin-top:2rem">&copy; ' + y + ' SHOPVERSE. Demo project — sample products / demo data.</p>';
+    '</div><p class="footer-line">&copy; ' + y + ' SHOPVERSE. Demo project — sample products / demo data.</p>';
 };
 SV.reveal = function () {
   var io = new IntersectionObserver(function (es) {
@@ -157,14 +157,14 @@ SV.orderEmailHTML = function (o, kind) {
       '<p><strong>Customer:</strong> ' + SV.esc(c.name) + '<br><strong>Email:</strong> ' + SV.esc(c.email) + '<br><strong>Phone:</strong> ' + SV.esc(c.phone) + '<br>' +
       '<strong>City:</strong> ' + SV.esc(c.city) + '<br><strong>Address:</strong> ' + SV.esc(c.address) + '<br>' +
       '<strong>Order notes:</strong> ' + (c.notes ? SV.esc(c.notes) : "None") + '</p>' +
-      '<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p><strong>Subtotal:</strong> ' + SV.money(o.subtotal) + '<br><strong>Shipping:</strong> ' + (o.shipping ? SV.money(o.shipping) : "Free") + '<br>' +
       '<strong>Discount:</strong> ' + (o.discount ? "−" + SV.money(o.discount) : "None") + '<br><strong>Grand total:</strong> ' + SV.money(o.total) + '</p>' +
       '<p><strong>Payment method:</strong> ' + o.payment + '<br><strong>Payment status:</strong> ' + o.paymentStatus + '<br><strong>Order status:</strong> ' + o.status + '</p>';
   } else {
     body = '<p>Hi ' + SV.esc(c.name.split(" ")[0]) + ',</p>' +
       '<p>Thank you for shopping at SHOPVERSE! Your order <strong>' + o.id + '</strong> has been received.</p>' +
-      '<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Line total</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p><strong>Subtotal:</strong> ' + SV.money(o.subtotal) + ' · <strong>Shipping:</strong> ' + (o.shipping ? SV.money(o.shipping) : "Free") +
       (o.discount ? ' · <strong>Discount:</strong> −' + SV.money(o.discount) : '') + '<br><strong>Grand total:</strong> ' + SV.money(o.total) + '</p>' +
       '<p><strong>Payment:</strong> ' + o.payment + ' (' + o.paymentStatus + ') — please keep the exact amount ready at delivery.</p>' +
