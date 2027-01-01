@@ -1,28 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SHOPVERSE Admin Login</title>
-  <link rel="stylesheet" href="css/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in — SHOPVERSE</title>
+<meta name="description" content="Log in or register for a SHOPVERSE account, or sign in to the admin dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="login-page">
-  <section class="login-container">
-    <h1>Admin Login</h1>
-    <p class="login-hint">Enter your admin email and password.</p>
+<section class="login-container">
+  <h1>Welcome back</h1>
+  <p class="login-hint">Log in to your account, create one, or continue as a guest.</p>
+
+  <div class="login-tabs" role="tablist" aria-label="Account access">
+    <button type="button" class="tab-btn on" data-tab="login" role="tab" aria-selected="true">Log in</button>
+    <button type="button" class="tab-btn" data-tab="register" role="tab" aria-selected="false">Register</button>
+  </div>
+
+  <div id="tab-login" role="tabpanel">
     <form id="login-form" autocomplete="off" novalidate>
       <label for="email">Email</label>
-      <input type="email" name="email" id="email" required placeholder="admin@shopverse.pk">
-
+      <input type="email" name="email" id="email" required>
       <label for="password">Password</label>
-      <input type="password" name="password" id="password" required placeholder="********">
-
+      <input type="password" name="password" id="password" required>
       <div id="login-error" class="error-msg" style="display:none;"></div>
-
-      <button type="submit" class="btn-primary">Login</button>
+      <button type="submit" class="btn-primary">Log in</button>
     </form>
-  </section>
+    <p class="login-hint" style="margin-top:1rem">Admin? Use your admin email and password in the same form. <a href="checkout.html">Continue as guest</a> to check out without an account.</p>
+  </div>
 
-  <script src="js/auth.js"></script>
+  <div id="tab-register" role="tabpanel" style="display:none">
+    <form id="register-form" autocomplete="off" novalidate>
+      <label for="r-name">Full name</label>
+      <input type="text" id="r-name" required>
+      <label for="r-email">Email</label>
+      <input type="email" id="r-email" required>
+      <label for="r-pass">Password</label>
+      <input type="password" id="r-pass" required>
+      <label for="r-address">Saved address (optional)</label>
+      <textarea id="r-address" rows="2"></textarea>
+      <div id="register-error" class="error-msg" style="display:none;"></div>
+      <button type="submit" class="btn-primary">Create account</button>
+    </form>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
 </body>
 </html>

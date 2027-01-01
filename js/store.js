@@ -68,15 +68,16 @@ SV.store = (function () {
   }
 
   function users() { return get(KEYS.users, []); }
-  function register(name, email, pass) {
+  function register(name, email, pass, address) {
     var u = users();
     if (u.some(function (x) { return x.email === email; })) return { ok: false, msg: "An account with this email already exists." };
-    u.push({ name: name, email: email, pass: btoa(pass), address: "", phone: "", city: "" });
+    u.push({ name: name, email: email, pass: btoa(pass), address: address || "", phone: "", city: "" });
     set(KEYS.users, u); return { ok: true };
   }
+  /* Customer login only — the admin account is handled by SV.checkAdminPassword
+     in auth.js, so no admin password is stored here. */
   function login(email, pass) {
     var u = users().filter(function (x) { return x.email === email && x.pass === btoa(pass); })[0];
-    if (email === "admin@shopverse.pk" && pass === "admin123") return { ok: true, admin: true };
     return u ? { ok: true, user: u } : { ok: false, msg: "Wrong email or password." };
   }
   function session() { return get(KEYS.session, null); }
@@ -113,7 +114,7 @@ SV.store = (function () {
       status: "Pending",
       /* Demo email log, saved with the order. Full previews are rendered by SV.orderEmailHTML. */
       emails: [
-        { kind: "admin", to: SV.ADMIN_EMAIL, subject: "New SHOPVERSE order #" + nextOrderId(), date: new Date().toISOString(), status: "Demo / Preview" },
+        { kind: "admin", to: SV.ADMIN_EMAIL, subject: "", date: new Date().toISOString(), status: "Demo / Preview" },
         { kind: "customer", to: details.email, subject: "Your SHOPVERSE order confirmation", date: new Date().toISOString(), status: "Demo / Preview" }
       ]
     };

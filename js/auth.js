@@ -1,71 +1,64 @@
-/* SHOPVERSE Authentication Module */
-const SVAuth = (function () {
-  const ADMIN_EMAIL = "admin@shopverse.pk";
-  const ADMIN_PASSWORD = "afham99"; // updated password
+/* SHOPVERSE unified authentication: one session key (sv_session via SV.store)
+   shared by login.html, admin.html and customer accounts.
+   Admin: admin@shopverse.pk (password never displayed anywhere on the site). */
+document.addEventListener("DOMContentLoaded", function () {
+  var loginForm = document.getElementById("login-form");
+  var regForm = document.getElementById("register-form");
+  var errLogin = document.getElementById("login-error");
+  var errReg = document.getElementById("register-error");
 
-  // Store logged‑in user info in localStorage
-  function setSession(user) {
-    localStorage.setItem("sv_session", JSON.stringify(user));
+  function showErr(el, msg) {
+    if (el) { el.textContent = msg; el.style.display = "block"; }
   }
 
-  function getSession() {
-    const data = localStorage.getItem("sv_session");
-    return data ? JSON.parse(data) : null;
-  }
+  /* Tab switching between Log in and Register */
+  document.querySelectorAll("[data-tab]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      var isLogin = b.dataset.tab === "login";
+      document.getElementById("tab-login").style.display = isLogin ? "block" : "none";
+      document.getElementById("tab-register").style.display = isLogin ? "none" : "block";
+    });
+  });
 
-  function clearSession() {
-    localStorage.removeItem("sv_session");
-  }
-
-  // Login function used by login.html
-  function login(email, password) {
-    if (email.trim().toLowerCase() === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      setSession({ role: "admin", email: ADMIN_EMAIL });
-      window.location.href = "admin.html";
-    } else {
-      // Show error without revealing which field is wrong
-      const err = document.getElementById("login-error");
-      if (err) {
-        err.textContent = "Invalid email or password.";
-        err.style.display = "block";
-      }
-    }
-  }
-
-  // Logout helper (used in admin header and other pages)
-  function logout() {
-    clearSession();
-    window.location.href = "login.html";
-  }
-
-  // Expose public API
-  return {
-    login,
-    logout,
-    getSession,
-    isAdmin: () => {
-      const sess = getSession();
-      return sess && sess.role === "admin";
-    },
-  };
-})();
-
-// Attach login handler if login page is present
-document.addEventListener("DOMContentLoaded", () => {
-  const loginForm = document.getElementById("login-form");
+  /* One form handles both admin and customer login.
+     Admin email + matching password -> admin dashboard; customers -> account page. */
   if (loginForm) {
-    loginForm.addEventListener("submit", (e) => {
+    loginForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      const email = loginForm.querySelector("input[name='email']").value;
-      const password = loginForm.querySelector("input[name='password']").value;
-      SVAuth.login(email, password);
+      var email = loginForm.querySelector("input[name='email']").value.trim().toLowerCase();
+      var password = loginForm.querySelector("input[name='password']").value;
+      if (!email || !password) { showErr(errLogin, "Please enter your email and password."); return; }
+
+      /* Admin path: the same session shape admin.html checks ({admin:true}). */
+      if (email === SV.ADMIN_LOGIN_EMAIL && SV.checkAdminPassword(password)) {
+        SV.store.setSession({ admin: true, email: SV.ADMIN_LOGIN_EMAIL });
+        window.location.href = "admin.html";
+        return;
+      }
+
+      /* Customer path (never matches the admin account). */
+      var res = SV.store.login(email, password);
+      if (!res.ok) { showErr(errLogin, "Invalid email or password."); return; }
+      SV.store.setSession({ admin: false, email: email });
+      window.location.href = "account.html";
     });
   }
 
-  // If a protected page (admin.html) loads and user is not admin, redirect to login
-  if (document.body.dataset.protected === "admin") {
-    if (!SVAuth.isAdmin()) {
-      window.location.href = "login.html";
-    }
+  if (regForm) {
+    regForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = document.getElementById("r-name").value.trim();
+      var email = document.getElementById("r-email").value.trim().toLowerCase();
+      var pass = document.getElementById("r-pass").value;
+      var address = document.getElementById("r-address").value.trim();
+      if (name.length < 3) { showErr(errReg, "Please enter your full name."); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr(errReg, "Enter a valid email address."); return; }
+      if (pass.length < 4) { showErr(errReg, "Password must be at least 4 characters."); return; }
+      var res = SV.store.register(name, email, pass, address);
+      if (!res.ok) { showErr(errReg, res.msg); return; }
+      SV.store.setSession({ admin: false, email: email });
+      window.location.href = "account.html";
+    });
   }
 });

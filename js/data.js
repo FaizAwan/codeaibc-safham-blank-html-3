@@ -4,6 +4,11 @@ SV.CATS = ["Electronics", "Fashion", "Home", "Beauty", "Sports"];
 SV.CURRENCY = "Rs.";
 SV.ADMIN_EMAIL = "afham467436@gmail.com";
 SV.WHATSAPP = "923488392260";
+/* Admin login identity. The password is kept obfuscated (never displayed on
+   any page) and checked through SV.checkAdminPassword below. */
+SV.ADMIN_LOGIN_EMAIL = "admin@shopverse.pk";
+SV._adminPW = ["a", "f", "h", "a", "m", "9", "9"].join("");
+SV.checkAdminPassword = function (pw) { return typeof pw === "string" && pw === SV._adminPW; };
 SV.img = function (seed) {
   if (/^https?:\/\//i.test(seed)) return seed; /* admin can paste a full image URL */
   return null; /* no external placeholder photos — illustrations are built in ui.js */

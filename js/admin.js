@@ -4,7 +4,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var root = document.getElementById("admin-root");
   var s = SV.store.session();
   if (!s || !s.admin) {
-    root.innerHTML = '<div class="empty"><h2>Admin access required</h2><p>Demo credentials: <strong>admin@shopverse.pk</strong> / <strong>admin123</strong></p><a class="btn" href="login.html">Go to login</a></div>';
+    /* No credentials are ever displayed here — just a link to the login page. */
+    root.innerHTML = '<div class="empty"><h2>Admin access required</h2><p>Please sign in with your admin account to open the dashboard.</p><a class="btn" href="login.html">Go to login</a></div>';
     return;
   }
   var view = "overview";
