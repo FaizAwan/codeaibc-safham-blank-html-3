@@ -1,63 +1,71 @@
-/* SHOPVERSE login / register (demo, localStorage). */
-SV.pageInit("login.html");
-document.addEventListener("DOMContentLoaded", function () {
-  var root = document.getElementById("auth-root");
-  var s = SV.store.session();
-  if (s) {
-    root.innerHTML = '<p>You are logged in' + (s.admin ? " as admin." : " as " + SV.esc(s.email) + ".") + '</p>' +
-      '<div style="display:flex;gap:.8rem;flex-wrap:wrap">' +
-      '<a class="btn" href="' + (s.admin ? "admin.html" : "account.html") + '">Go to ' + (s.admin ? "admin dashboard" : "my account") + '</a>' +
-      '<button class="btn ghost" id="logout-btn" type="button">Log out</button></div>';
-    document.getElementById("logout-btn").addEventListener("click", function () {
-      SV.store.logout(); SV.toast("Logged out"); setTimeout(function () { location.href = "index.html"; }, 500);
-    });
-    return;
-  }
-  root.innerHTML =
-    '<div style="display:flex;gap:.5rem;margin-bottom:1.2rem">' +
-      '<button class="btn ghost small" id="tab-login" type="button">Log in</button>' +
-      '<button class="btn ghost small" id="tab-reg" type="button">Register</button>' +
-    '</div>' +
-    '<form class="form" id="auth-form" novalidate>' +
-      '<div id="name-field" style="display:none"><label>Full name<input id="a-name" autocomplete="name"></label></div>' +
-      '<label>Email<input id="a-email" type="email" autocomplete="email"></label>' +
-      '<label>Password<input id="a-pass" type="password" autocomplete="current-password"></label>' +
-      '<p class="err" id="a-err"></p>' +
-      '<button class="btn" type="submit" id="a-submit">Log in</button>' +
-    '</form>' +
-    '<p style="color:var(--muted);margin-top:1rem">Just browsing? <a href="shop.html">Continue as guest</a> — guest checkout is always available.</p>';
+/* SHOPVERSE Authentication Module */
+const SVAuth = (function () {
+  const ADMIN_EMAIL = "admin@shopverse.pk";
+  const ADMIN_PASSWORD = "afham99"; // updated password
 
-  var mode = "login";
-  function setMode(m) {
-    mode = m;
-    document.getElementById("name-field").style.display = m === "reg" ? "" : "none";
-    document.getElementById("a-submit").textContent = m === "reg" ? "Create account" : "Log in";
-    document.getElementById("tab-login").classList.toggle("dark", m === "login");
-    document.getElementById("tab-reg").classList.toggle("dark", m === "reg");
+  // Store logged‑in user info in localStorage
+  function setSession(user) {
+    localStorage.setItem("sv_session", JSON.stringify(user));
   }
-  document.getElementById("tab-login").addEventListener("click", function () { setMode("login"); });
-  document.getElementById("tab-reg").addEventListener("click", function () { setMode("reg"); });
-  setMode("login");
 
-  document.getElementById("auth-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = document.getElementById("a-email").value.trim().toLowerCase();
-    var pass = document.getElementById("a-pass").value;
-    var name = document.getElementById("a-name").value.trim();
-    var err = document.getElementById("a-err"); err.textContent = "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Enter a valid email."; return; }
-    if (pass.length < 6) { err.textContent = "Password must be at least 6 characters."; return; }
-    if (mode === "reg") {
-      if (name.length < 3) { err.textContent = "Enter your full name."; return; }
-      var r = SV.store.register(name, email, pass);
-      if (!r.ok) { err.textContent = r.msg; return; }
-      SV.store.setSession({ email: email, admin: false });
-      SV.toast("Account created"); setTimeout(function () { location.href = "account.html"; }, 500);
+  function getSession() {
+    const data = localStorage.getItem("sv_session");
+    return data ? JSON.parse(data) : null;
+  }
+
+  function clearSession() {
+    localStorage.removeItem("sv_session");
+  }
+
+  // Login function used by login.html
+  function login(email, password) {
+    if (email.trim().toLowerCase() === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+      setSession({ role: "admin", email: ADMIN_EMAIL });
+      window.location.href = "admin.html";
     } else {
-      var l = SV.store.login(email, pass);
-      if (!l.ok) { err.textContent = l.msg; return; }
-      SV.store.setSession({ email: email, admin: !!l.admin });
-      SV.toast("Welcome back"); setTimeout(function () { location.href = l.admin ? "admin.html" : "account.html"; }, 500);
+      // Show error without revealing which field is wrong
+      const err = document.getElementById("login-error");
+      if (err) {
+        err.textContent = "Invalid email or password.";
+        err.style.display = "block";
+      }
     }
-  });
+  }
+
+  // Logout helper (used in admin header and other pages)
+  function logout() {
+    clearSession();
+    window.location.href = "login.html";
+  }
+
+  // Expose public API
+  return {
+    login,
+    logout,
+    getSession,
+    isAdmin: () => {
+      const sess = getSession();
+      return sess && sess.role === "admin";
+    },
+  };
+})();
+
+// Attach login handler if login page is present
+document.addEventListener("DOMContentLoaded", () => {
+  const loginForm = document.getElementById("login-form");
+  if (loginForm) {
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = loginForm.querySelector("input[name='email']").value;
+      const password = loginForm.querySelector("input[name='password']").value;
+      SVAuth.login(email, password);
+    });
+  }
+
+  // If a protected page (admin.html) loads and user is not admin, redirect to login
+  if (document.body.dataset.protected === "admin") {
+    if (!SVAuth.isAdmin()) {
+      window.location.href = "login.html";
+    }
+  }
 });
