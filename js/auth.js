@@ -21,6 +21,18 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  /* "Continue as guest" (the link in the login hint): sets the guest flag so
+     the gate in ui.js lets the visitor browse, then goes to the home page. */
+  document.querySelectorAll('a[href="checkout.html"]').forEach(function (a) {
+    if (a.textContent.indexOf("guest") > -1) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        try { localStorage.setItem("sv_guest", "1"); } catch (err) {}
+        window.location.href = "index.html";
+      });
+    }
+  });
+
   /* One form handles both admin and customer login.
      Admin email + matching password -> admin dashboard; customers -> account page. */
   if (loginForm) {

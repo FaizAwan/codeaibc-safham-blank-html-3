@@ -1,5 +1,27 @@
-/* SHOPVERSE shared UI: nav counts, toasts, money, cards, illustrations, search suggestions, email previews, reveal. */
+/* SHOPVERSE shared UI: login gate, nav counts, toasts, money, cards, illustrations, search suggestions, email previews, reveal. */
 var SV = window.SV || {};
+
+/* ---- Login gate: every page (except login/admin) requires a session or guest flag. ---- */
+SV.gate = function () {
+  var page = location.pathname.split("/").pop() || "index.html";
+  if (page === "login.html" || page === "admin.html") return; /* admin has its own gate */
+  if (SV.store.session()) return;
+  var guest = false;
+  try { guest = !!localStorage.getItem("sv_guest"); } catch (e) {}
+  if (!guest) location.replace("login.html");
+};
+SV.gate();
+
+/* Logout always clears session + guest flag and returns to the login page. */
+(function () {
+  var _logout = SV.store.logout;
+  SV.store.logout = function () {
+    _logout();
+    try { localStorage.removeItem("sv_guest"); } catch (e) {}
+    location.href = "login.html";
+  };
+})();
+
 SV.money = function (n) { return SV.CURRENCY + " " + Number(n).toLocaleString("en-PK"); };
 SV.qs = function (k) { return new URLSearchParams(location.search).get(k); };
 SV.esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -178,6 +200,11 @@ SV.orderEmailHTML = function (o, kind) {
 };
 SV.pageInit = function (active) {
   document.addEventListener("DOMContentLoaded", function () {
+    /* Announcement bar at the very top of every page. */
+    if (!document.querySelector(".announce")) {
+      document.body.insertAdjacentHTML("afterbegin",
+        '<div class="announce" role="note">Cash on Delivery all over Pakistan • Coupon SV10 = 10% off • WhatsApp +92 348 8392260</div>');
+    }
     SV.header(active); SV.footer(); SV.reveal();
     var wa = document.createElement("a");
     wa.className = "wa-btn"; wa.href = "https://wa.me/" + SV.WHATSAPP;
